@@ -92,6 +92,10 @@ GUIDs
 
 ## 7. Versions-Historie
 
+- 1.26 @ 29.03.2026 14:57
+  - Fix: Anpassung für IPS 9
+  - update submodule CommonStubs
+
 - 1.25 @ 08.04.2025 10:33 
   - Änderung: Möglichkeit, das Auslesen von Festplatten-Temperaturen zu deaktivieren
     Grund dafür ist die Tatsache, das das dafür verwendete Hilfsprogramm "hddtemp" in neuen Linux-Versionen nicht mehr unterstützt wird
