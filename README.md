@@ -92,6 +92,10 @@ GUIDs
 
 ## 7. Versions-Historie
 
+- 1.27 @ 09.05.2026 11:36
+  - Fix: Änderung von deprecated php code
+  - update submodule CommonStubs
+
 - 1.26 @ 29.03.2026 14:57
   - Fix: Anpassung für IPS 9
   - update submodule CommonStubs

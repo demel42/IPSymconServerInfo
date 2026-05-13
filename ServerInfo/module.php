@@ -179,7 +179,7 @@ class ServerInfo extends IPSModule
         // Temperatur
         $this->MaintainVariable('CpuTemp', $this->Translate('Temperatur of cpu'), VARIABLETYPE_FLOAT, 'ServerInfo.Temperature', $vpos++, $with_cputemp);
 
-		$cntName = ['1st', '2nd', '3rd', '4th'];
+        $cntName = ['1st', '2nd', '3rd', '4th'];
 
         if ($with_hddtemp) {
             for ($cnt = 0; $cnt < self::$NUM_DEVICE; $cnt++) {
@@ -421,7 +421,7 @@ class ServerInfo extends IPSModule
         if ($exitcode) {
             $ok = false;
             $err = $data;
-            $output = '';
+            $output = false;
         } else {
             $ok = true;
             $err = '';
@@ -436,7 +436,7 @@ class ServerInfo extends IPSModule
     private function get_hostname()
     {
         $res = $this->execute('hostname');
-        if ($res == '' || count($res) < 1) {
+        if ($res === false || count($res) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
             return false;
         }
@@ -456,7 +456,7 @@ class ServerInfo extends IPSModule
             case 'Ubuntu':
             case 'Raspberry Pi':
                 $res = $this->execute('lsb_release -ds');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -464,7 +464,7 @@ class ServerInfo extends IPSModule
                 break;
             case 'SymBox':
                 $res = $this->execute('ls -t /mnt/system/symupd');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -479,7 +479,7 @@ class ServerInfo extends IPSModule
             case 'Ubuntu (Docker)':
             case 'Raspberry Pi (Docker)':
                 $res = $this->execute('cat /etc/os-release');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -516,7 +516,7 @@ class ServerInfo extends IPSModule
     private function get_memory()
     {
         $res = $this->execute('cat /proc/meminfo');
-        if ($res == '' || count($res) < 1) {
+        if ($res === false || count($res) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
             return false;
         }
@@ -570,7 +570,7 @@ class ServerInfo extends IPSModule
     {
         // load-1m, 5m, 15m, run.proc/total.proc, last-pid
         $res = $this->execute('cat /proc/loadavg');
-        if ($res == '' || count($res) < 1) {
+        if ($res === false || count($res) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
             return false;
         }
@@ -607,7 +607,7 @@ class ServerInfo extends IPSModule
     {
         // uptime in sec, idle-time (overall)
         $res = $this->execute('cat /proc/uptime');
-        if ($res == '' || count($res) < 1) {
+        if ($res === false || count($res) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
             return false;
         }
@@ -617,13 +617,13 @@ class ServerInfo extends IPSModule
             return false;
         }
 
-        $sec = $r[0];
+        $sec = (int) $r[0];
 
         $Uptime = $sec;
         $Uptime_Pretty = '';
         if ($sec > 86400) {
             $day = floor($sec / 86400);
-            $sec = $sec % 86400;
+            $sec = (int) $sec % 86400;
 
             $sec -= floor($sec % 60);
             if ($day > 3) {
@@ -676,14 +676,13 @@ class ServerInfo extends IPSModule
             $Usage = 0;
 
             $res = $this->execute('df');
-            if ($res == '' || count($res) < 1) {
+            if ($res === false || count($res) < 1) {
                 $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                 return false;
             }
             foreach ($res as $r) {
                 $s = preg_split("/[\s]+/", $r);
-                $this->SendDebug(__FUNCTION__, ' ... ' . print_r($s, true), 0);
-
+                // $this->SendDebug(__FUNCTION__, ' ... ' . print_r($s, true), 0);
                 if (count($s) < 6) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . $r, 0);
                     continue;
@@ -719,12 +718,12 @@ class ServerInfo extends IPSModule
 
         // x86_pkg_temp
         $res1 = $this->execute('cat `echo /sys/class/thermal/thermal_zone*/type`');
-        if ($res1 == '' || count($res1) < 1) {
+        if ($res1 === false || count($res1) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res1, true), 0);
             return false;
         }
         $res2 = $this->execute('cat `echo /sys/class/thermal/thermal_zone*/temp`');
-        if ($res2 == '' || count($res2) < 1) {
+        if ($res2 === false || count($res2) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res2, true), 0);
             return false;
         }
@@ -758,7 +757,7 @@ class ServerInfo extends IPSModule
             }
 
             $res = $this->execute('hddtemp ' . $device);
-            if ($res == '' || count($res) < 1) {
+            if ($res === false || count($res) < 1) {
                 $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                 return false;
             }
@@ -791,7 +790,7 @@ class ServerInfo extends IPSModule
             case 'Ubuntu (Docker)':
             case 'Raspberry Pi (Docker)':
                 $res = $this->execute('lscpu');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -822,7 +821,7 @@ class ServerInfo extends IPSModule
                         $CpuModel = isset($v['Model name']) ? $v['Model name'] : '';
                         $CpuCount = isset($v['CPU(s)']) ? $v['CPU(s)'] : 0;
                         $res = $this->execute('vcgencmd measure_clock arm ');
-                        if ($res == '' || count($res) < 1) {
+                        if ($res === false || count($res) < 1) {
                             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                             return false;
                         }
@@ -842,7 +841,7 @@ class ServerInfo extends IPSModule
                 break;
             case 'SymBox':
                 $res = $this->execute('cat /proc/cpuinfo');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -865,7 +864,7 @@ class ServerInfo extends IPSModule
                     }
                 }
                 $res = $this->execute('vcgencmd measure_clock arm ');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -893,7 +892,7 @@ class ServerInfo extends IPSModule
         $CpuLoad = 0;
 
         $res = $this->execute('cat /proc/stat');
-        if ($res == '' || count($res) < 1) {
+        if ($res === false || count($res) < 1) {
             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
             return false;
         }
@@ -1000,7 +999,7 @@ class ServerInfo extends IPSModule
         switch ($sys) {
             case 'SymBox':
                 $res = $this->execute('ps -o comm,vsz,rss | grep symcon');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -1035,7 +1034,7 @@ class ServerInfo extends IPSModule
                 $this->SetValue('Daemon_MemResident', $mem_rss);
 
                 $res = $this->execute('top -b -n1 | grep "/usr/share/symcon/symcon service" | grep -v grep');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -1049,7 +1048,7 @@ class ServerInfo extends IPSModule
                 $col_pcpu = $r[6];
 
                 $res = $this->execute('cat /proc/' . getmypid() . '/stat');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -1080,7 +1079,7 @@ class ServerInfo extends IPSModule
             case 'Ubuntu (Docker)':
             case 'Raspberry Pi (Docker)':
                 $res = $this->execute('cat /proc/' . getmypid() . '/stat');
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
@@ -1158,7 +1157,8 @@ class ServerInfo extends IPSModule
                 }
                 $this->SetValue('Daemon_CpuUsage', $cpu_usage);
 
-                $this->SendDebug(__FUNCTION__, 'cpu used=' . $cpu_used . 's, hourly=' . $cpu_hourly . 's/h, usage=' . $cpu_usage . '%', 0); break;
+                $this->SendDebug(__FUNCTION__, 'cpu used=' . $cpu_used . 's, hourly=' . $cpu_hourly . 's/h, usage=' . $cpu_usage . '%', 0);
+                break;
         }
 
         return true;
