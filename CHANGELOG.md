@@ -11,8 +11,10 @@
   - Änderung: Partitionen: `df` wird nur noch einmal aufgerufen, mit festen 1K-Blöcken und POSIX-Format (`df -kP`)
   - Änderung: Versions-Historie aus README.md in CHANGELOG.md verschoben
   - interne Änderungen
+    - GitHub-Action (Style-Check) entfernt
   - update submodule CommonStubs
     - GetArrayElem() korrigiert
+    - GitHub-Action und Submodul .style entfernt
 
 - 1.27 @ 09.05.2026 11:36
   - Fix: Änderung von deprecated php code
