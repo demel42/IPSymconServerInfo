@@ -65,7 +65,9 @@ class ServerInfo extends IPSModule
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            if ($this->CheckStatus() == self::$STATUS_VALID) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -79,7 +81,7 @@ class ServerInfo extends IPSModule
             $sysList = ['Ubuntu', 'Raspberry Pi', 'SymBox', 'Docker'];
         }
         $sys = IPS_GetKernelPlatform();
-        if (!in_array($sys, $sysList)) {
+        if (in_array($sys, $sysList) == false) {
             $r[] = $this->Translate('supported OS (at this moment only: ') . implode(', ', $sysList) . ')';
         }
 
@@ -418,7 +420,7 @@ class ServerInfo extends IPSModule
         $data = exec($cmd, $output, $exitcode);
         $duration = round(microtime(true) - $time_start, 2);
 
-        if ($exitcode) {
+        if ($exitcode != 0) {
             $ok = false;
             $err = $data;
             $output = false;
@@ -498,7 +500,8 @@ class ServerInfo extends IPSModule
                 } elseif ($name != '') {
                     $OsVersion = $name;
                 } else {
-                    $OsVersion = $res;
+                    $this->SendDebug(__FUNCTION__, 'unknown data format: ' . print_r($res, true), 0);
+                    return false;
                 }
                 break;
             default:
@@ -530,14 +533,14 @@ class ServerInfo extends IPSModule
             }
             $name = $s[0];
             $size = $s[1];
-            $unit = isset($s[2]) ? $s[2] : '';
+            $unit = $s[2] ?? '';
             switch (strtolower($unit)) {
                 case 'kb':
                     $size /= 1024;
                     break;
                 case 'mb':
                     break;
-                case 'mb':
+                case 'gb':
                     $size *= 1024;
                     break;
                 default:
@@ -546,9 +549,9 @@ class ServerInfo extends IPSModule
             $v[$name] = $size;
         }
 
-        $MemTotal = isset($v['MemTotal']) ? $v['MemTotal'] : 0;
-        $MemFree = isset($v['MemFree']) ? $v['MemFree'] : 0;
-        $MemAvailable = isset($v['MemAvailable']) ? $v['MemAvailable'] : 0;
+        $MemTotal = $v['MemTotal'] ?? 0;
+        $MemFree = $v['MemFree'] ?? 0;
+        $MemAvailable = $v['MemAvailable'] ?? 0;
         $this->SendDebug(__FUNCTION__, 'MemTotal=' . $MemTotal . ', MemFree=' . $MemFree . ', MemAvailable=' . $MemAvailable, 0);
         $this->SetValue('MemTotal', $MemTotal);
         $this->SetValue('MemFree', $MemFree);
@@ -556,8 +559,8 @@ class ServerInfo extends IPSModule
 
         $with_swap = $this->ReadPropertyBoolean('with_swap');
         if ($with_swap) {
-            $SwapTotal = isset($v['SwapTotal']) ? $v['SwapTotal'] : 0;
-            $SwapFree = isset($v['SwapFree']) ? $v['SwapFree'] : 0;
+            $SwapTotal = $v['SwapTotal'] ?? 0;
+            $SwapFree = $v['SwapFree'] ?? 0;
             $this->SendDebug(__FUNCTION__, 'SwapTotal=' . $SwapTotal . ', SwapFree=' . $SwapFree, 0);
             $this->SetValue('SwapTotal', $SwapTotal);
             $this->SetValue('SwapFree', $SwapFree);
@@ -660,45 +663,50 @@ class ServerInfo extends IPSModule
 
     private function get_partition()
     {
+        $devices = [];
         for ($cnt = 0; $cnt < self::$NUM_DEVICE; $cnt++) {
             $device = $this->ReadPropertyString('partition' . $cnt . '_device');
-            if ($device == '') {
+            if ($device != '') {
+                $devices[$cnt] = $device;
+            }
+        }
+        if ($devices == []) {
+            return true;
+        }
+
+        $res = $this->execute('df -kP');
+        if ($res === false || count($res) < 1) {
+            $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
+            return false;
+        }
+        $map = [];
+        foreach ($res as $r) {
+            $s = preg_split("/[\s]+/", trim($r), 6);
+            if ($s === false || count($s) < 6) {
+                $this->SendDebug(__FUNCTION__, 'bad data: ' . $r, 0);
                 continue;
             }
+            $map[$s[0]] = $s;
+        }
+
+        foreach ($devices as $cnt => $device) {
+            if (isset($map[$device]) == false) {
+                $this->SendDebug(__FUNCTION__, 'partition ' . $cnt . '=' . $device . ': not found', 0);
+                continue;
+            }
+            $s = $map[$device];
+
             $unit = $this->ReadPropertyInteger('partition' . $cnt . '_unit');
             $factor = $this->Unit2Factor($unit);
             $unitS = $this->Unit2String($unit);
 
-            $Mountpoint = '';
-            $Size = 0;
-            $Used = 0;
-            $Available = 0;
-            $Usage = 0;
+            $Size = floor((float) $s[1] / $factor * 10) / 10;
+            $Used = floor((float) $s[2] / $factor * 10) / 10;
+            $Available = floor((float) $s[3] / $factor * 10) / 10;
+            $Usage = preg_match('/^([\d]+)/', $s[4], $q) === 1 ? (float) $q[1] : 0;
+            $Mountpoint = $s[5];
 
-            $res = $this->execute('df');
-            if ($res === false || count($res) < 1) {
-                $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
-                return false;
-            }
-            foreach ($res as $r) {
-                $s = preg_split("/[\s]+/", $r);
-                // $this->SendDebug(__FUNCTION__, ' ... ' . print_r($s, true), 0);
-                if (count($s) < 6) {
-                    $this->SendDebug(__FUNCTION__, 'bad data: ' . $r, 0);
-                    continue;
-                }
-                if ($s[0] == $device) {
-                    $Size = floor($s[1] / $factor * 10) / 10;
-                    $Used = floor($s[2] / $factor * 10) / 10;
-                    $Available = floor($s[3] / $factor * 10) / 10;
-                    if (preg_match('/([\d]*)/', $s[4], $q)) {
-                        $Usage = $q[1];
-                    }
-                    $Mountpoint = $s[5];
-                }
-            }
-
-            $this->SendDebug(__FUNCTION__, 'partition ' . $cnt . '=' . $device . ': size=' . $Size . ' ' . $unitS . ', used=' . $Used . ' ' . $unitS . ', available=' . $Available . ' ' . $unitS . ', ' . $Usage . '%' . ', mountpoint=' . $Mountpoint, 0);
+            $this->SendDebug(__FUNCTION__, 'partition ' . $cnt . '=' . $device . ': size=' . $Size . ' ' . $unitS . ', used=' . $Used . ' ' . $unitS . ', available=' . $Available . ' ' . $unitS . ', ' . $Usage . '%, mountpoint=' . $Mountpoint, 0);
             $this->SetValue('Partition' . $cnt . 'Mountpoint', $Mountpoint);
             $this->SetValue('Partition' . $cnt . 'Size', $Size);
             $this->SetValue('Partition' . $cnt . 'Used', $Used);
@@ -758,16 +766,16 @@ class ServerInfo extends IPSModule
 
             $res = $this->execute('hddtemp ' . $device);
             if ($res === false || count($res) < 1) {
-                $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
-                return false;
+                $this->SendDebug(__FUNCTION__, 'disk' . $cnt . '=' . $device . ': bad data: ' . print_r($res, true), 0);
+                continue;
             }
-
-            $Temp = 0;
 
             $s = preg_split("/:[\s]+/", $res[0]);
-            if (preg_match('/([\d]*)/', $s[2], $q)) {
-                $Temp = $q[1];
+            if (count($s) < 3 || preg_match('/^([\d]+)/', $s[2], $q) !== 1) {
+                $this->SendDebug(__FUNCTION__, 'disk' . $cnt . '=' . $device . ': bad data: ' . $res[0], 0);
+                continue;
             }
+            $Temp = $q[1];
 
             $this->SendDebug(__FUNCTION__, 'disk' . $cnt . '=' . $device . ': Temp=' . $Temp, 0);
             $this->SetValue('Disk' . $cnt . 'Temp', $Temp);
@@ -807,19 +815,13 @@ class ServerInfo extends IPSModule
                 }
                 switch ($sys) {
                     case 'Ubuntu':
-                        if (isset($v['Modellname'])) {
-                            $CpuModel = $v['Modellname'];
-                        } elseif (isset($v['Model name'])) {
-                            $CpuModel = $v['Model name'];
-                        } else {
-                            $CpuModel = '';
-                        }
-                        $CpuCount = isset($v['CPU(s)']) ? $v['CPU(s)'] : 0;
-                        $CpuCurFrequency = isset($v['CPU MHz']) ? $v['CPU MHz'] : 0;
+                        $CpuModel = $v['Modellname'] ?? ($v['Model name'] ?? '');
+                        $CpuCount = $v['CPU(s)'] ?? 0;
+                        $CpuCurFrequency = $v['CPU MHz'] ?? 0;
                         break;
                     case 'Raspberry Pi':
-                        $CpuModel = isset($v['Model name']) ? $v['Model name'] : '';
-                        $CpuCount = isset($v['CPU(s)']) ? $v['CPU(s)'] : 0;
+                        $CpuModel = $v['Model name'] ?? '';
+                        $CpuCount = $v['CPU(s)'] ?? 0;
                         $res = $this->execute('vcgencmd measure_clock arm ');
                         if ($res === false || count($res) < 1) {
                             $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
@@ -833,9 +835,9 @@ class ServerInfo extends IPSModule
                     case 'Docker':
                     case 'Ubuntu (Docker)':
                     case 'Raspberry Pi (Docker)':
-                        $CpuModel = isset($v['Model name']) ? $v['Model name'] : '';
-                        $CpuCount = isset($v['CPU(s)']) ? $v['CPU(s)'] : 0;
-                        $CpuCurFrequency = isset($v['CPU MHz']) ? $v['CPU MHz'] : 0;
+                        $CpuModel = $v['Model name'] ?? '';
+                        $CpuCount = $v['CPU(s)'] ?? 0;
+                        $CpuCurFrequency = $v['CPU MHz'] ?? 0;
                         break;
                 }
                 break;
@@ -889,7 +891,7 @@ class ServerInfo extends IPSModule
 
     private function get_cpuload()
     {
-        $CpuLoad = 0;
+        $CpuUsage = 0;
 
         $res = $this->execute('cat /proc/stat');
         if ($res === false || count($res) < 1) {
@@ -904,6 +906,11 @@ class ServerInfo extends IPSModule
             }
 
             if ($s[0] == 'cpu') {
+                if (count($s) < 9) {
+                    $this->SendDebug(__FUNCTION__, 'bad data: ' . $r, 0);
+                    return false;
+                }
+
                 $prev_total = floatval($this->GetBuffer('prev_total'));
                 $prev_idle = floatval($this->GetBuffer('prev_idle'));
 
@@ -928,10 +935,8 @@ class ServerInfo extends IPSModule
 
                 // Auslastung berechnen
                 // Wert nur ausgeben, wenn der Buffer schon einmal mit den aktuellen Werten beschrieben wurde
-                if (($prev_total + $prev_idle) > 0) {
+                if (($prev_total + $prev_idle) > 0 && $diff_total > 0) {
                     $CpuUsage = (($diff_total - $diff_idle) / $diff_total) * 100;
-                } else {
-                    $CpuUsage = 0;
                 }
                 $this->SendDebug(__FUNCTION__, 'total=' . $total . ', sum_idle=' . $sum_idle . ', diff_total=' . $diff_total . ', diff_idle=' . $diff_idle, 0);
 
@@ -1025,7 +1030,7 @@ class ServerInfo extends IPSModule
                 } elseif (preg_match('/^([0-9\.]*)[mM]/', $col_rss, $x)) {
                     $mem_rss = (int) ((float) $x[1]);
                 } else {
-                    $mem_rss = (int) ((float) $col_size / 1024);
+                    $mem_rss = (int) ((float) $col_rss / 1024);
                 }
 
                 $this->SendDebug(__FUNCTION__, 'memory size=' . $mem_size . ', rss=' . $mem_rss, 0);
@@ -1119,13 +1124,13 @@ class ServerInfo extends IPSModule
                 break;
             default:
                 $res = $this->execute('ps -o size,rss,vsize,pmem,cputimes,pcpu -h -p' . getmypid());
-                if ($res == '' || count($res) < 1) {
+                if ($res === false || count($res) < 1) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($res, true), 0);
                     return false;
                 }
 
-                $r = preg_split("/[:\s]+/", $res[0]);
-                if ($r == '' || count($r) < 5) {
+                $r = preg_split("/[:\s]+/", trim($res[0]));
+                if ($r === false || count($r) < 6) {
                     $this->SendDebug(__FUNCTION__, 'bad data: ' . print_r($r, true), 0);
                     return false;
                 }
