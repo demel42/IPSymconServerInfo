@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.28.1 @ 07.12.2026 12:30
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.28 @ 30.11.2026 12:59
   - Fix: Update-Timer wird beim Systemstart nur noch bei aktiver Instanz gestartet (nicht bei deaktivierter Instanz oder ungültiger Konfiguration)
   - Fix: Betriebssystem-Version (Docker) ohne PRETTY_NAME/NAME in /etc/os-release führte zu einem Fehler
