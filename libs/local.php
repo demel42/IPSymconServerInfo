@@ -29,20 +29,148 @@ trait ServerInfoLocalLib
         return $class;
     }
 
+    // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'ServerInfo.Duration':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' sec',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.Frequency':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' MHz',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.MB':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' MB',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.GB':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' GB',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.Load':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 2,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.Temperature':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'ServerInfo.Usage':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'ServerInfo.Duration',
+            'ServerInfo.Frequency',
+            'ServerInfo.MB',
+            'ServerInfo.GB',
+            'ServerInfo.Load',
+            'ServerInfo.Temperature',
+            'ServerInfo.Usage',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $this->CreateVarProfile('ServerInfo.Duration', VARIABLETYPE_INTEGER, ' sec', 0, 0, 0, 0, '', [], $reInstall);
-        $this->CreateVarProfile('ServerInfo.Frequency', VARIABLETYPE_INTEGER, ' MHz', 0, 0, 0, 0, '', [], $reInstall);
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
 
-        $this->CreateVarProfile('ServerInfo.MB', VARIABLETYPE_FLOAT, ' MB', 0, 0, 0, 0, '', [], $reInstall);
-        $this->CreateVarProfile('ServerInfo.GB', VARIABLETYPE_FLOAT, ' GB', 0, 0, 0, 0, '', [], $reInstall);
-        $this->CreateVarProfile('ServerInfo.Load', VARIABLETYPE_FLOAT, '', 0, 0, 0, 2, '', [], $reInstall);
-        $this->CreateVarProfile('ServerInfo.Temperature', VARIABLETYPE_FLOAT, ' °C', 0, 0, 0, 0, '', [], $reInstall);
-        $this->CreateVarProfile('ServerInfo.Usage', VARIABLETYPE_FLOAT, ' %', 0, 0, 0, 1, '', [], $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        // Speichergrößen abgestuft (B/KB/MB/GB/TB, Faktor 1024), unabhängig von der Einheit der Variable
+        switch ($profile) {
+            case 'ServerInfo.Duration':
+                // Sekunden als Dauer (s, min, h, d)
+                return $this->DurationPresentation('s', 'd');
+            case 'ServerInfo.MB':
+                return $this->ScaledValuePresentation('B', 2, 1024, ['', 'K', 'M', 'G', 'T'], [0, 1]);
+            case 'ServerInfo.GB':
+                return $this->ScaledValuePresentation('B', 3, 1024, ['', 'K', 'M', 'G', 'T'], [0, 1]);
+            default:
+                break;
+        }
+
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     public static $UNIT_MB = 1;

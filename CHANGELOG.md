@@ -1,5 +1,18 @@
 # Versions-Historie
 
+- 1.29 @ 17.12.2026 09:35
+  - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); Speichergrößen abgestuft (B/KB/MB/GB/TB), Zeitangaben als Dauer; bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
+  - Änderung: Konfigurationsformular: Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Variablenprofile werden erst beim Übernehmen der Konfiguration angelegt
+  - Änderung: Mindestversion Symcon 8.0
+  - Fix: Dokumentation (Standardwert des Aktualisierungsintervalls, HDD-Temperatur, Variablenprofile)
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift, Wertanzeige mit Abstufung der Einheit bzw. als Dauer
+    - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
+    - ApiCallCollect(): wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.28.1 @ 07.12.2026 12:30
   - update submodule CommonStubs
     - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“

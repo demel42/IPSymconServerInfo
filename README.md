@@ -1,6 +1,6 @@
 # IPSymconServerInfo
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -22,7 +22,7 @@ Abrufen von Betriebssystem-Informationen.
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 6.0
+ - Symcon ab Version 8.0
 
 ## 3. Installation
 
@@ -65,7 +65,7 @@ In IP-Symcon nun _Instanz hinzufügen_ (_CTRL+1_) auswählen unter der Kategorie
 | :------------------------    | :------ | :----------- | :----------- |
 | Instanz deaktivieren         | boolean | false        | Instanz temporär deaktivieren |
 |                              |         |              | |
-| Aktualisiere Daten ...       | integer | 5            | Aktualisierungsintervall, Angabe in Minuten |
+| Aktualisiere Daten ...       | integer | 0            | Aktualisierungsintervall, Angabe in Minuten |
 |                              |         |              | |
 | Gerät für Partition ...      | string  | s.u.         | nur Patitionen mit Dateisystem |
 | ... Einheit                  | integer | s.u.         | Einheit der Größenangabe (GB/MB) |
@@ -73,7 +73,10 @@ In IP-Symcon nun _Instanz hinzufügen_ (_CTRL+1_) auswählen unter der Kategorie
 |                              |         |              | |
 | Auslagerungsbereich anzeigen | boolean | true         | Auslagerungsbereich anzeigen |
 | CPU-Temperatur anzeigen      | boolean | true         | CPU-Temperatur anzeigen |
-| Symcon-Prozess ...           | boolean | true         | |Informationen des symcon-Prozesses zusammenstellen |
+| HDD-Temperatur anzeigen      | boolean | true         | Temperatur der Datenträger anzeigen |
+| Symcon-Prozess ...           | boolean | true         | Informationen des symcon-Prozesses zusammenstellen |
+|                              |         |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
 
 | Betriebssystem | Partition 1     | Datenträger 1 |
 | :------------- | :-------------- | :------------ |
@@ -81,6 +84,33 @@ In IP-Symcon nun _Instanz hinzufügen_ (_CTRL+1_) auswählen unter der Kategorie
 | Rasbian        | /dev/root       | nur unterstützt für HDD, keine SD-Karten (/dev/mmcblk0) oder USB-Sticks |
 
 Bei einer Symbos ist _/dev/mmcblk0p2_ = _/mnt/system_ und _/dev/mmcblk0p3_ = _/mnt/data_; Datenträger werden hier nicht unterstützt.
+
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Variablen erhalten statt der Variablenprofile eine Darstellung (_Wertanzeige_), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp` als _Datum/Uhrzeit_).
+Speichergrößen (Arbeitsspeicher, Auslagerungsbereich, Partitionen, Symcon-Prozess) werden dabei abgestuft angezeigt (B, KB, MB, GB, TB; Faktor 1024), unabhängig von der für eine Partition gewählten Einheit; Zeitangaben in Sekunden (Laufzeit, CPU-Zeit) als Dauer (s, min, h, d).
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
+
+### Aktionen
+
+| Bezeichnung                | Beschreibung |
+| :------------------------- | :----------- |
+| Daten aktualisieren        | Daten sofort abrufen |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+
+### Variablenprofile
+
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _[1]_):
+* Integer<br>
+ServerInfo.Duration,
+ServerInfo.Frequency
+
+* Float<br>
+ServerInfo.GB,
+ServerInfo.Load,
+ServerInfo.MB,
+ServerInfo.Temperature,
+ServerInfo.Usage
 
 ## 6. Anhang
 

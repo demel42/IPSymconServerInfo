@@ -50,10 +50,10 @@ class ServerInfo extends IPSModule
 
         $this->RegisterPropertyInteger('update_interval', '0');
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('UpdateData', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateData", "");');
 
@@ -106,6 +106,11 @@ class ServerInfo extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $this->MaintainReferences();
 
         if ($this->CheckPrerequisites() != false) {
@@ -154,32 +159,32 @@ class ServerInfo extends IPSModule
 
         $vpos = 0;
         // Hostname
-        $this->MaintainVariable('Hostname', $this->Translate('Hostname'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('Hostname', $this->Translate('Hostname'), VARIABLETYPE_STRING, '', $vpos++, true, false);
         // OS-Version
-        $this->MaintainVariable('OsVersion', $this->Translate('Operating system'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('OsVersion', $this->Translate('Operating system'), VARIABLETYPE_STRING, '', $vpos++, true, false);
         // Uptime
-        $this->MaintainVariable('Uptime', $this->Translate('Uptime'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, true);
-        $this->MaintainVariable('Uptime_Pretty', $this->Translate('Uptime'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('Uptime', $this->Translate('Uptime'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, true, false);
+        $this->CommonMaintainVariable('Uptime_Pretty', $this->Translate('Uptime'), VARIABLETYPE_STRING, '', $vpos++, true, false);
         // Load
-        $this->MaintainVariable('Load1m', $this->Translate('Load of last 1 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true);
-        $this->MaintainVariable('Load5m', $this->Translate('Load of last 5 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true);
-        $this->MaintainVariable('Load15m', $this->Translate('Load of last 15 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true);
-        $this->MaintainVariable('ProcRunnable', $this->Translate('Count of runable processes'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('ProcTotal', $this->Translate('Count of all processes'), VARIABLETYPE_INTEGER, '', $vpos++, true);
+        $this->CommonMaintainVariable('Load1m', $this->Translate('Load of last 1 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true, false);
+        $this->CommonMaintainVariable('Load5m', $this->Translate('Load of last 5 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true, false);
+        $this->CommonMaintainVariable('Load15m', $this->Translate('Load of last 15 min'), VARIABLETYPE_FLOAT, 'ServerInfo.Load', $vpos++, true, false);
+        $this->CommonMaintainVariable('ProcRunnable', $this->Translate('Count of runable processes'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('ProcTotal', $this->Translate('Count of all processes'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
         // Memory
-        $this->MaintainVariable('MemTotal', $this->Translate('Total memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true);
-        $this->MaintainVariable('MemFree', $this->Translate('Free memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true);
-        $this->MaintainVariable('MemAvailable', $this->Translate('Available memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true);
+        $this->CommonMaintainVariable('MemTotal', $this->Translate('Total memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true, false);
+        $this->CommonMaintainVariable('MemFree', $this->Translate('Free memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true, false);
+        $this->CommonMaintainVariable('MemAvailable', $this->Translate('Available memory'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, true, false);
         // Swap
-        $this->MaintainVariable('SwapTotal', $this->Translate('Total swap-space'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_swap);
-        $this->MaintainVariable('SwapFree', $this->Translate('Free swap-space'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_swap);
+        $this->CommonMaintainVariable('SwapTotal', $this->Translate('Total swap-space'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_swap, false);
+        $this->CommonMaintainVariable('SwapFree', $this->Translate('Free swap-space'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_swap, false);
         // CPU
-        $this->MaintainVariable('CpuModel', $this->Translate('Model of cpu'), VARIABLETYPE_STRING, '', $vpos++, true);
-        $this->MaintainVariable('CpuCurFrequency', $this->Translate('Current cpu-frequency'), VARIABLETYPE_INTEGER, 'ServerInfo.Frequency', $vpos++, true);
-        $this->MaintainVariable('CpuCount', $this->Translate('Number of cpu-cores'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('CpuUsage', $this->Translate('Usage of cpu'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, true);
+        $this->CommonMaintainVariable('CpuModel', $this->Translate('Model of cpu'), VARIABLETYPE_STRING, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('CpuCurFrequency', $this->Translate('Current cpu-frequency'), VARIABLETYPE_INTEGER, 'ServerInfo.Frequency', $vpos++, true, false);
+        $this->CommonMaintainVariable('CpuCount', $this->Translate('Number of cpu-cores'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('CpuUsage', $this->Translate('Usage of cpu'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, true, false);
         // Temperatur
-        $this->MaintainVariable('CpuTemp', $this->Translate('Temperatur of cpu'), VARIABLETYPE_FLOAT, 'ServerInfo.Temperature', $vpos++, $with_cputemp);
+        $this->CommonMaintainVariable('CpuTemp', $this->Translate('Temperatur of cpu'), VARIABLETYPE_FLOAT, 'ServerInfo.Temperature', $vpos++, $with_cputemp, false);
 
         $cntName = ['1st', '2nd', '3rd', '4th'];
 
@@ -188,7 +193,7 @@ class ServerInfo extends IPSModule
                 $dev = $this->ReadPropertyString('disk' . $cnt . '_device');
                 $pfx = 'Disk' . $cnt;
                 $cn = $cntName[$cnt];
-                $this->MaintainVariable($pfx . 'Temp', $this->Translate('Temperatur of ' . $cn . ' disk'), VARIABLETYPE_FLOAT, 'ServerInfo.Temperature', $vpos++, $dev != '');
+                $this->CommonMaintainVariable($pfx . 'Temp', $this->Translate('Temperatur of ' . $cn . ' disk'), VARIABLETYPE_FLOAT, 'ServerInfo.Temperature', $vpos++, $dev != '', false);
             }
         }
 
@@ -198,27 +203,27 @@ class ServerInfo extends IPSModule
             $varprof = $this->Unit2Varprof($unit);
             $pfx = 'Partition' . $cnt;
             $cn = $cntName[$cnt];
-            $this->MaintainVariable($pfx . 'Mountpoint', $this->Translate('Mountpoint of ' . $cn . ' partition'), VARIABLETYPE_STRING, '', $vpos++, $dev != '');
-            $this->MaintainVariable($pfx . 'Size', $this->Translate('Size of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '');
-            $this->MaintainVariable($pfx . 'Used', $this->Translate('Used space of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '');
-            $this->MaintainVariable($pfx . 'Available', $this->Translate('Available space of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '');
-            $this->MaintainVariable($pfx . 'Usage', $this->Translate('Usage of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, $dev != '');
+            $this->CommonMaintainVariable($pfx . 'Mountpoint', $this->Translate('Mountpoint of ' . $cn . ' partition'), VARIABLETYPE_STRING, '', $vpos++, $dev != '', false);
+            $this->CommonMaintainVariable($pfx . 'Size', $this->Translate('Size of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '', false);
+            $this->CommonMaintainVariable($pfx . 'Used', $this->Translate('Used space of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '', false);
+            $this->CommonMaintainVariable($pfx . 'Available', $this->Translate('Available space of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, $varprof, $vpos++, $dev != '', false);
+            $this->CommonMaintainVariable($pfx . 'Usage', $this->Translate('Usage of ' . $cn . ' partition'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, $dev != '', false);
         }
 
         // Symcon daemon
         $vpos = 100;
-        $this->MaintainVariable('Daemon_Running', $this->Translate('Daemon: running'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon);
-        $this->MaintainVariable('Daemon_Running_Pretty', $this->Translate('Daemon: running'), VARIABLETYPE_STRING, '', $vpos++, $with_symcon);
+        $this->CommonMaintainVariable('Daemon_Running', $this->Translate('Daemon: running'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon, false);
+        $this->CommonMaintainVariable('Daemon_Running_Pretty', $this->Translate('Daemon: running'), VARIABLETYPE_STRING, '', $vpos++, $with_symcon, false);
 
-        $this->MaintainVariable('Daemon_MemSize', $this->Translate('Daemon: process size'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_symcon);
-        $this->MaintainVariable('Daemon_MemResident', $this->Translate('Daemon: resident process size'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_symcon);
+        $this->CommonMaintainVariable('Daemon_MemSize', $this->Translate('Daemon: process size'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_symcon, false);
+        $this->CommonMaintainVariable('Daemon_MemResident', $this->Translate('Daemon: resident process size'), VARIABLETYPE_FLOAT, 'ServerInfo.MB', $vpos++, $with_symcon, false);
 
-        $this->MaintainVariable('Daemon_CpuUsedTotal', $this->Translate('Daemon: CPU time since start'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon);
-        $this->MaintainVariable('Daemon_CpuUsedHourly', $this->Translate('Daemon: CPU time per hour'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon);
-        $this->MaintainVariable('Daemon_CpuUsage', $this->Translate('Daemon: cpu usage'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, $with_daemon_cpuusage);
+        $this->CommonMaintainVariable('Daemon_CpuUsedTotal', $this->Translate('Daemon: CPU time since start'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon, false);
+        $this->CommonMaintainVariable('Daemon_CpuUsedHourly', $this->Translate('Daemon: CPU time per hour'), VARIABLETYPE_INTEGER, 'ServerInfo.Duration', $vpos++, $with_symcon, false);
+        $this->CommonMaintainVariable('Daemon_CpuUsage', $this->Translate('Daemon: cpu usage'), VARIABLETYPE_FLOAT, 'ServerInfo.Usage', $vpos++, $with_daemon_cpuusage, false);
 
         $vpos = 200;
-        $this->MaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -329,6 +334,8 @@ class ServerInfo extends IPSModule
             'caption' => 'Update interval'
         ];
 
+        $formElements[] = $this->GetPresentationFormItem();
+
         return $formElements;
     }
 
@@ -339,7 +346,7 @@ class ServerInfo extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -357,10 +364,10 @@ class ServerInfo extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
