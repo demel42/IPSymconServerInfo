@@ -5,14 +5,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class ServerInfo extends IPSModule
+class ServerInfo extends IPSModuleStrict
 {
     use ServerInfo\StubsCommonLib;
     use ServerInfoLocalLib;
 
     public static $NUM_DEVICE = 4;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -24,7 +24,7 @@ class ServerInfo extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -48,7 +48,7 @@ class ServerInfo extends IPSModule
         $this->RegisterPropertyString('disk2_device', '');
         $this->RegisterPropertyString('disk3_device', '');
 
-        $this->RegisterPropertyInteger('update_interval', '0');
+        $this->RegisterPropertyInteger('update_interval', 0);
 
         $this->RegisterPresentationProperty();
 
@@ -60,7 +60,7 @@ class ServerInfo extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -72,7 +72,7 @@ class ServerInfo extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -114,7 +114,7 @@ class ServerInfo extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -385,7 +385,7 @@ class ServerInfo extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -960,8 +960,8 @@ class ServerInfo extends IPSModule
                 $this->SendDebug(__FUNCTION__, 'total=' . $total . ', sum_idle=' . $sum_idle . ', diff_total=' . $diff_total . ', diff_idle=' . $diff_idle, 0);
 
                 // Aktuelle Werte für die nächste Berechnung in den Buffer schreiben
-                $this->SetBuffer('prev_total', $total);
-                $this->SetBuffer('prev_idle', $sum_idle);
+                $this->SetBuffer('prev_total', (string) $total);
+                $this->SetBuffer('prev_idle', (string) $sum_idle);
 
                 break;
             }
