@@ -1,10 +1,10 @@
 {
 	"translations": {
 		"de": {
-			"__function__": "CheckPrerequisites",
+			"__function: CheckPrerequisites__": "",
 			"supported OS (at this moment only: ": "unterstütztes Betriebsystem (zur Zeit nur ",
 
-			"__options__": "unit",
+			"__options: unit__": "",
 			"MB": "MB",
 			"GB": "GB",
 			"Unknown unit": "unbekannte Einheit",

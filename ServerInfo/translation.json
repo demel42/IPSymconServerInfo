@@ -3,7 +3,7 @@
 		"de": {
 			"Server information": "Server-Information",
 
-			"__function__": "CheckPrerequisites",
+			"__function: CheckPrerequisites__": "",
 			"supported OS (at this moment only: ": "unterstütztes Betriebsystem (zur Zeit nur ",
 			"missing utility \"hddtemp\"": "fehlendes Dienstprogramm \"hddtemp\"",
 
